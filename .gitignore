@@ -1,0 +1,8 @@
+# Personal data stays out of the public repo.
+profile.md
+state/
+scans/*
+postings/*
+logs/
+!scans/.keep
+!postings/.keep

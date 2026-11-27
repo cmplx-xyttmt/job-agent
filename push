@@ -1,0 +1,10 @@
+#!/bin/sh
+# Copy this folder to the Sprite (run on the Mac). profile.md only goes up with --profile,
+# after Isaac has reviewed it. State, scans and logs on the Sprite are never overwritten.
+set -e
+cd "$(dirname "$0")"
+EXTRA="--exclude=profile.md"
+[ "${1:-}" = "--profile" ] && EXTRA=""
+COPYFILE_DISABLE=1 tar czf - $EXTRA --exclude=.git --exclude=push --exclude='state' --exclude='scans/*.json' \
+  --exclude='postings/*.html' --exclude=logs . \
+  | "$HOME/.local/bin/sprite" exec -s hacksgiving --stdin -- sh -c 'mkdir -p ~/agent && tar xzf - -C ~/agent 2>/dev/null; echo "pushed to $(hostname):~/agent"'

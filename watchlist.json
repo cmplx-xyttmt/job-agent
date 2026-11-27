@@ -1,0 +1,190 @@
+{
+  "_about": "Job boards /job-scan reads every week through their public APIs (tools/boards.py). Add a board when a search turns up a company worth watching. target: systems = systems/AI-infra, edu = making AI better at education. note: what we learned about where they hire (checked Oct 24 2026). focus: an extra title regex for very large boards, so only the relevant slice is read.",
+  "boards": [
+    {
+      "company": "Canonical",
+      "ats": "greenhouse",
+      "slug": "canonical",
+      "target": "systems",
+      "note": "Many roles 'Home based - Worldwide'"
+    },
+    {
+      "company": "Supabase",
+      "ats": "ashby",
+      "slug": "supabase",
+      "target": "systems",
+      "note": "Most engineering roles 'Remote, Global'"
+    },
+    {
+      "company": "Railway",
+      "ats": "ashby",
+      "slug": "railway",
+      "target": "systems",
+      "note": "'available anywhere in the world' (Datacenters role is US-only)"
+    },
+    {
+      "company": "Automattic",
+      "ats": "greenhouse",
+      "slug": "automatticcareers",
+      "target": "systems",
+      "note": "Hires engineers worldwide"
+    },
+    {
+      "company": "PostHog",
+      "ats": "ashby",
+      "slug": "posthog",
+      "target": "systems",
+      "note": "GMT+2 to GMT-8 only; Uganda is GMT+3, worth asking"
+    },
+    {
+      "company": "Anthropic",
+      "ats": "greenhouse",
+      "slug": "anthropic",
+      "target": "edu",
+      "note": "SF/NYC, office 25%+, sponsors visas",
+      "focus": "educat|learning|tutor"
+    },
+    {
+      "company": "OpenAI",
+      "ats": "ashby",
+      "slug": "openai",
+      "target": "edu",
+      "note": "SF/NYC/London hybrid, relocation help",
+      "focus": "educat|learning|tutor"
+    },
+    {
+      "company": "Ello",
+      "ats": "ashby",
+      "slug": "ello",
+      "target": "edu",
+      "note": "SF, sponsors visas, has a Nairobi office"
+    },
+    {
+      "company": "Babbel",
+      "ats": "ashby",
+      "slug": "babbel",
+      "target": "edu",
+      "note": "Berlin hybrid"
+    },
+    {
+      "company": "Preply",
+      "ats": "ashby",
+      "slug": "preply",
+      "target": "edu",
+      "note": "Barcelona/London/Kyiv hybrid, relocation",
+      "focus": "\\bai\\b|\\bml\\b|machine learning|learning|research"
+    },
+    {
+      "company": "Speak",
+      "ats": "ashby",
+      "slug": "speak",
+      "target": "edu",
+      "note": "Not checked yet"
+    },
+    {
+      "company": "Playlab",
+      "ats": "ashby",
+      "slug": "playlab",
+      "target": "edu",
+      "note": "US remote"
+    },
+    {
+      "company": "Brilliant",
+      "ats": "lever",
+      "slug": "brilliant",
+      "target": "edu",
+      "note": "Remote with Pacific core hours (19:30-00:30 Kampala)"
+    },
+    {
+      "company": "Amira Learning",
+      "ats": "greenhouse",
+      "slug": "amiralearning",
+      "target": "edu",
+      "note": "Texas"
+    },
+    {
+      "company": "Khan Academy",
+      "ats": "greenhouse",
+      "slug": "khanacademy",
+      "target": "edu",
+      "note": "US + Canada remote only"
+    },
+    {
+      "company": "Duolingo",
+      "ats": "greenhouse",
+      "slug": "duolingo",
+      "target": "edu",
+      "note": "NY / Pittsburgh",
+      "focus": "\\bai\\b|\\bml\\b|machine learning|research|learning"
+    },
+    {
+      "company": "Hugging Face",
+      "ats": "workable",
+      "slug": "huggingface",
+      "target": "edu",
+      "note": "'EMEA Remote' roles, Africa unclear"
+    },
+    {
+      "company": "Namespace",
+      "ats": "ashby",
+      "slug": "namespace",
+      "target": "systems",
+      "note": "HN Nov 2026 says roles are 'global, remote & hybrid'; board lists Switzerland / SF / NY. Infra role wants fleet and datacenter depth (Go). Checked Nov 22 2026"
+    }
+  ],
+  "manual": [
+    {
+      "company": "Oxide Computer",
+      "url": "https://oxide.computer/careers",
+      "target": "systems",
+      "note": "Worldwide, but 4h overlap with Pacific Time"
+    },
+    {
+      "company": "Doist",
+      "url": "https://todoist.com/careers",
+      "target": "systems",
+      "note": "Never restricts location; no engineering role open Oct 24"
+    },
+    {
+      "company": "IOG (Input Output)",
+      "url": "https://iog.io/careers",
+      "target": "systems",
+      "note": "Lists Africa among hiring locations; Haskell"
+    },
+    {
+      "company": "Tweag",
+      "url": "https://tweag.io/careers",
+      "target": "systems",
+      "note": "Fully remote, no countries named; Nix/Haskell"
+    },
+    {
+      "company": "Tarides",
+      "url": "https://tarides.com/company/",
+      "target": "systems",
+      "note": "OCaml; no openings Oct 24"
+    },
+    {
+      "company": "Google DeepMind (LearnLM)",
+      "url": "https://deepmind.google/about/careers/",
+      "target": "edu",
+      "note": "Careers search needs JavaScript; check by hand"
+    },
+    {
+      "company": "Wave Mobile Money",
+      "url": "https://www.wave.com/en/careers/",
+      "target": "systems",
+      "note": "'work remotely from anywhere (between UTC -1 and +5)'; a Database Platform Engineer role closed before Nov 22. Greenhouse slug 'wave' returned 2 jobs, not confirmed as theirs"
+    },
+    {
+      "company": "MixRank",
+      "url": "https://www.mixrank.com/careers",
+      "target": "systems",
+      "note": "Posts in every HN thread; '100% Remote (Global)', hires continuously"
+    }
+  ],
+  "searches": [
+    "Hacker News 'Who is hiring?' thread (tools/boards.py hn)",
+    "remote AI tutor / learning engineer / education AI engineer roles posted this week",
+    "remote infrastructure / platform / database engineer roles open worldwide or to Africa, posted this week"
+  ]
+}

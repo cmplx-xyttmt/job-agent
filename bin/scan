@@ -1,0 +1,21 @@
+#!/bin/sh
+# One scan: fetch the boards, then let Claude Code triage and score what's new.
+# Runs on the Sprite. By hand: sprite exec -s hacksgiving --dir /home/sprite/agent -- bin/scan
+set -u
+cd "$(dirname "$0")/.."
+export RUN_DATE="$(date -u +%F)"
+mkdir -p logs state/runs
+LOG="logs/scan-$RUN_DATE.log"
+
+{
+  echo "== scan $RUN_DATE, started $(date -u +%T) UTC on $(hostname)"
+  python3 tools/boards.py scan || echo "boards scan failed"
+  python3 tools/boards.py hn || echo "hn fetch failed"
+  echo "== scoring with Claude Code"
+  # The Sprite is a throwaway VM, so the agent runs without permission prompts.
+  claude -p "Run the score-scan skill for $RUN_DATE." \
+    --dangerously-skip-permissions --output-format text
+  # Remember every fetched job, kept or not, so tomorrow only shows jobs that are really new.
+  python3 tools/state.py mark-seen "scans/$RUN_DATE.json"
+  echo "== finished $(date -u +%T) UTC"
+} 2>&1 | tee -a "$LOG"
