@@ -21,6 +21,7 @@ LOG="logs/scan-$RUN_DATE.log"
   # Only when scoring finished: a failed run must leave the jobs new for the next try.
   if python3 -c "import json,sys; sys.exit(0 if json.load(open('state/runs/$RUN_DATE.json')).get('ok') else 1)" 2>/dev/null; then
     python3 tools/state.py mark-seen "scans/$RUN_DATE.json"
+    python3 tools/sync.py "$RUN_DATE" || echo "sync failed; run tools/sync.py $RUN_DATE again"
   else
     echo "scoring did not finish (no ok:true in state/runs/$RUN_DATE.json), jobs stay new"
   fi
