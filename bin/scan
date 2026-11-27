@@ -16,6 +16,11 @@ LOG="logs/scan-$RUN_DATE.log"
   claude -p "Run the score-scan skill for $RUN_DATE." \
     --dangerously-skip-permissions --output-format text
   # Remember every fetched job, kept or not, so tomorrow only shows jobs that are really new.
-  python3 tools/state.py mark-seen "scans/$RUN_DATE.json"
+  # Only when scoring finished: a failed run must leave the jobs new for the next try.
+  if python3 -c "import json,sys; sys.exit(0 if json.load(open('state/runs/$RUN_DATE.json')).get('ok') else 1)" 2>/dev/null; then
+    python3 tools/state.py mark-seen "scans/$RUN_DATE.json"
+  else
+    echo "scoring did not finish (no ok:true in state/runs/$RUN_DATE.json), jobs stay new"
+  fi
   echo "== finished $(date -u +%T) UTC"
 } 2>&1 | tee -a "$LOG"

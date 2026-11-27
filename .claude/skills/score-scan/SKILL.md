@@ -40,9 +40,11 @@ The fetch already happened. `scans/<date>.json` (watched boards) and `scans/<dat
 7. **Save.** Archive each board posting with `python3 tools/boards.py archive ...`, then
    `python3 tools/state.py put-posting '<json>'` for each kept posting.
 8. **Run record.** Write `state/runs/<date>.json`:
-   `{date, started, finished, boards: <n>, fetched: <n jobs>, new: <n unknown>, kept: <n>,
+   `{date, ok, started, finished, boards: <n>, fetched: <n jobs>, new: <n unknown>, kept: <n>,
    top: [<ids by readiness, dives first>], proposals: <n>, errors: [...], summary: "<one
    sentence for the notification, e.g. '4 new jobs; Supabase AI Tooling is the best fit (62)'>"}`.
-   If nothing was kept, say so in `summary` and keep `top` empty.
+   If nothing was kept, say so in `summary` and keep `top` empty. `ok` is true only when you
+   got through step 7; if you stopped early (no profile, a broken tool), set `ok: false` and
+   say why in `summary`, because `ok: false` keeps the jobs new for the next run.
 
 End by printing the summary line and nothing else.
