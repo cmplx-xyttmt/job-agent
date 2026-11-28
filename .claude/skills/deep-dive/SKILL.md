@@ -56,8 +56,10 @@ but the files are the record: always read and write them.
    (official docs, a well-known book chapter, a respected course), with urls, and say what to do with each.
    Every gap gets two to four recall cards (short prompt, short answer) on what he missed.
 2. Save `dive.json` with stage "done".
-3. Add evidence to `profile.md` for each skill the quiz touched (one line, dated, "quiz in the <company>
-   deep dive"), change a level only when the answers clearly showed it, and add a line under "Changes".
+3. **Only if he answered at least one question:** add evidence to `profile.md` for each skill his
+   answers touched (one line, dated, "quiz in the <company> deep dive"), change a level only when the
+   answers clearly showed it, and add a line under "Changes". With no answers there is no new evidence:
+   leave `profile.md` exactly as it is.
 4. Reply with: the new readiness and why, the gaps in one line each, and "The full plan is on the job's page."
 
 ## How to write the reply
