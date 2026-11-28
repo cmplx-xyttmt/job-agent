@@ -17,6 +17,7 @@ The key lives in ~/.config/job-agent/dive_key on the Sprite, never in the repo; 
 same key as a secret. Standard library only.
 """
 import hmac
+import os
 import json
 import re
 import subprocess
@@ -179,10 +180,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send(404, {"error": "not found"})
 
     def do_POST(self):
-        if self.path == "/scan":
+        if self.path in ("/scan", "/scan?notify=0"):
             if not self.keyed():
                 return self.send(401, {"error": "wrong or missing dive key"})
-            return self.start_scan()
+            return self.start_scan(quiet=self.path.endswith("notify=0"))
         m = re.fullmatch(r"/dive/([a-z0-9-]+)", self.path)
         if not m:
             return self.send(404, {"error": "not found"})
@@ -207,7 +208,7 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             lock.release()
 
-    def start_scan(self):
+    def start_scan(self, quiet=False):
         # Take the hold before answering, so the Sprite can't pause between this reply and bin/scan
         # taking its own hold. bin/scan renews and drops it.
         subprocess.run(["curl", "-s", "--unix-socket", "/.sprite/api.sock", "-H", "Content-Type: application/json",
@@ -215,9 +216,10 @@ class Handler(BaseHTTPRequestHandler):
         running = subprocess.run(["pgrep", "-f", "bin/scan"], capture_output=True).returncode == 0
         if running:
             return self.send(409, {"error": "a scan is already running"})
-        subprocess.Popen(["sh", str(HERE / "bin" / "scan")], cwd=HERE, start_new_session=True,
+        env = {**os.environ, **({"NOTIFY": "0"} if quiet else {})}
+        subprocess.Popen(["sh", str(HERE / "bin" / "scan")], cwd=HERE, start_new_session=True, env=env,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        log("scan      started by the schedule")
+        log(f"scan      started over HTTP{' (quiet: no push)' if quiet else ''}")
         self.send(202, {"started": True})
 
     def log_message(self, *args):  # quiet: our own log() lines say what matters
