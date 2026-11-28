@@ -14,6 +14,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from quiet import quiet_now  # noqa: E402
+
 HERE = Path(__file__).resolve().parent.parent
 
 
@@ -55,6 +58,9 @@ def course(pid, skill, raw):
 
 
 def done(pid, sentence):
+    if quiet_now():
+        print("quiet hours in Kampala (22:00 to 07:00): no push now; the 08:00 nudge covers it")
+        return
     status, out = call("POST", "/api/agent/notify", {"title": "Your plan is ready to work on", "body": sentence, "open": "jobs"})
     print(f"notified ({status}): {out}")
 

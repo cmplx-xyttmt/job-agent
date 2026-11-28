@@ -14,10 +14,16 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from quiet import quiet_now  # noqa: E402
+
 HERE = Path(__file__).resolve().parent.parent
 
 
 def send(title, body):
+    if quiet_now():
+        print("quiet hours in Kampala (22:00 to 07:00): no push now; the 08:00 nudge covers it")
+        return
     cfg = json.loads((HERE / "config.json").read_text())
     req = urllib.request.Request(
         f"{cfg['gateway']}/api/agent/notify", method="POST",
