@@ -4,6 +4,8 @@
   POST /dive/<posting-id>   header x-dive-key: <key>
        body {"posting": {...}, "message": "<his answer>" | null}     (null starts the dive)
     -> {"reply", "stage", "done", "questions", "plan", "seconds"}
+  GET  /dive/<posting-id>/progress   (same key) -> {"running", "started", "steps": [{"at", "text"}]}
+       what the current (or last) turn has done so far, for the phone's progress lines
   GET  /health              -> {"ok": true}
 
 Runs as a Sprite service on port 8080 (bin/install-service), so a request to the URL wakes the Sprite
@@ -46,6 +48,41 @@ def read_json(path):
     return json.loads(path.read_text()) if path.exists() else None
 
 
+def step_text(name, inp, start=False):
+    """One plain line for a tool call, as the phone shows it. None = not worth showing."""
+    if name == "WebSearch":
+        return f"Searching the web: {inp.get('query', '')}"
+    if name == "WebFetch":
+        host = re.sub(r"^https?://(www\.)?", "", inp.get("url", "")).split("/")[0]
+        return f"Reading {host}"
+    if name == "Read":
+        f = inp.get("file_path", "")
+        if f.endswith("profile.md"):
+            return "Reading your profile"
+        if f.endswith("posting.json"):
+            return "Reading the posting"
+        if f.endswith("dive.json"):
+            return "Looking at the questions so far"
+        return None
+    if name in ("Edit", "Write") and inp.get("file_path", "").endswith("profile.md"):
+        return "Adding what the quiz showed to your profile"
+    if name == "Bash":
+        c = inp.get("command", "")
+        if "dive.py plan" in c:
+            return "Writing your gap plan"
+        if "dive.py save" in c:
+            return "Saving the first question" if start else "Saving the grade and the next question"
+    if name == "Skill":
+        return "Opening the deep-dive instructions"
+    return None
+
+
+def write_progress(d, prog):
+    tmp = d / "progress.json.tmp"
+    tmp.write_text(json.dumps(prog))
+    tmp.replace(d / "progress.json")
+
+
 def turn(pid, posting, message):
     d = HERE / "state" / "dives" / pid
     d.mkdir(parents=True, exist_ok=True)
@@ -58,17 +95,45 @@ def turn(pid, posting, message):
         prompt = f"Run the deep-dive skill: Start the deep dive for posting {pid}."
     else:
         prompt = f"Run the deep-dive skill for posting {pid}. His answer:\n\n{message}"
-    cmd = ["claude", "-p", prompt, "--output-format", "json", "--dangerously-skip-permissions"]
+    # stream-json gives one event per step, so the phone can show what's happening.
+    cmd = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose", "--dangerously-skip-permissions"]
     if session_file.exists():
         cmd += ["--resume", session_file.read_text().strip()]
     log(f"turn      {pid}: {'start (research + first question)' if start else 'answer received'}")
     t0 = time.time()
-    out = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True, timeout=TURN_TIMEOUT)
-    secs = round(time.time() - t0, 1)
+    prog = {"running": True, "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "steps": [{"at": 0, "text": "Grading your answer" if not start else "Starting on Sprite hacksgiving"}]}
+    write_progress(d, prog)
+    proc = subprocess.Popen(cmd, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    timer = threading.Timer(TURN_TIMEOUT, proc.kill)
+    timer.start()
+    res = None
     try:
-        res = json.loads(out.stdout)
-    except ValueError:
-        raise RuntimeError(f"claude failed: {out.stderr[-400:] or out.stdout[-400:]}")
+        for line in proc.stdout:
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            if ev.get("type") == "assistant":
+                for block in ev.get("message", {}).get("content", []):
+                    if block.get("type") == "tool_use":
+                        text = step_text(block.get("name"), block.get("input") or {}, start)
+                        if text and text != prog["steps"][-1]["text"]:
+                            prog["steps"].append({"at": round(time.time() - t0), "text": text})
+                            write_progress(d, prog)
+                            log(f"step      {pid}: {text}")
+            elif ev.get("type") == "result":
+                res = ev
+        proc.wait()
+    finally:
+        timer.cancel()
+        prog["running"] = False
+        write_progress(d, prog)
+    secs = round(time.time() - t0, 1)
+    if res is None:
+        if proc.returncode and proc.returncode < 0:
+            raise subprocess.TimeoutExpired(cmd, TURN_TIMEOUT)
+        raise RuntimeError(f"claude failed: {proc.stderr.read()[-400:]}")
     if res.get("session_id"):
         session_file.write_text(res["session_id"])
     dive = read_json(d / "dive.json") or {}
@@ -95,17 +160,26 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def keyed(self):
+        key = KEY_FILE.read_text().strip() if KEY_FILE.exists() else ""
+        return bool(key) and hmac.compare_digest(self.headers.get("x-dive-key", ""), key)
+
     def do_GET(self):
         if self.path == "/health":
             return self.send(200, {"ok": True})
+        m = re.fullmatch(r"/dive/([a-z0-9-]+)/progress", self.path)
+        if m:
+            if not self.keyed():
+                return self.send(401, {"error": "wrong or missing dive key"})
+            f = HERE / "state" / "dives" / m.group(1) / "progress.json"
+            return self.send(200, read_json(f) or {"running": False, "steps": []})
         self.send(404, {"error": "not found"})
 
     def do_POST(self):
         m = re.fullmatch(r"/dive/([a-z0-9-]+)", self.path)
         if not m:
             return self.send(404, {"error": "not found"})
-        key = KEY_FILE.read_text().strip() if KEY_FILE.exists() else ""
-        if not key or not hmac.compare_digest(self.headers.get("x-dive-key", ""), key):
+        if not self.keyed():
             return self.send(401, {"error": "wrong or missing dive key"})
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("content-length", 0))) or b"{}")
