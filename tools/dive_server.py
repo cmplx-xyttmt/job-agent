@@ -6,6 +6,9 @@
     -> {"reply", "stage", "done", "questions", "plan", "seconds"}
   GET  /dive/<posting-id>/progress   (same key) -> {"running", "started", "steps": [{"at", "text"}]}
        what the current (or last) turn has done so far, for the phone's progress lines
+  POST /scan                (same key) -> 202 {"started": true}: starts bin/scan in the background.
+       The Worker's cron calls this twice a week; the request is what wakes the Sprite, and
+       bin/scan holds a Sprite task so the Sprite stays up until the scan is done.
   GET  /health              -> {"ok": true}
 
 Runs as a Sprite service on port 8080 (bin/install-service), so a request to the URL wakes the Sprite
@@ -176,6 +179,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send(404, {"error": "not found"})
 
     def do_POST(self):
+        if self.path == "/scan":
+            if not self.keyed():
+                return self.send(401, {"error": "wrong or missing dive key"})
+            return self.start_scan()
         m = re.fullmatch(r"/dive/([a-z0-9-]+)", self.path)
         if not m:
             return self.send(404, {"error": "not found"})
@@ -199,6 +206,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send(500, {"error": str(e)[:300]})
         finally:
             lock.release()
+
+    def start_scan(self):
+        # Take the hold before answering, so the Sprite can't pause between this reply and bin/scan
+        # taking its own hold. bin/scan renews and drops it.
+        subprocess.run(["curl", "-s", "--unix-socket", "/.sprite/api.sock", "-H", "Content-Type: application/json",
+                        "-X", "PUT", "http://sprite/v1/tasks/scan", "-d", '{"expire":"5m"}'], capture_output=True)
+        running = subprocess.run(["pgrep", "-f", "bin/scan"], capture_output=True).returncode == 0
+        if running:
+            return self.send(409, {"error": "a scan is already running"})
+        subprocess.Popen(["sh", str(HERE / "bin" / "scan")], cwd=HERE, start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        log("scan      started by the schedule")
+        self.send(202, {"started": True})
 
     def log_message(self, *args):  # quiet: our own log() lines say what matters
         pass

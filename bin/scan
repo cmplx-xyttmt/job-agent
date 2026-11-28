@@ -7,6 +7,17 @@ export RUN_DATE="$(date -u +%F)"
 mkdir -p logs state/runs
 LOG="logs/scan-$RUN_DATE.log"
 
+# Keep the Sprite awake while this runs: a Sprite pauses about 30 s after its last HTTP traffic,
+# and a scheduled scan has no one watching. A task on the Sprite's API socket holds it up; we renew it
+# every minute and drop it at the end (if we crash, it expires on its own after 5 minutes).
+hold() { curl -s --unix-socket /.sprite/api.sock -H "Content-Type: application/json" "$@" >/dev/null 2>&1 || true; }
+if [ -S /.sprite/api.sock ]; then
+  hold -X PUT http://sprite/v1/tasks/scan -d '{"expire":"5m"}'
+  ( while sleep 60; do hold -X PUT http://sprite/v1/tasks/scan -d '{"expire":"5m"}'; done ) &
+  KEEPER=$!
+  trap 'kill $KEEPER 2>/dev/null; hold -X DELETE http://sprite/v1/tasks/scan' EXIT
+fi
+
 {
   echo "== scan $RUN_DATE, started $(date -u +%T) UTC on $(hostname)"
   python3 tools/boards.py scan || echo "boards scan failed"
