@@ -6,3 +6,6 @@ postings/*
 logs/
 !scans/.keep
 !postings/.keep
+
+# Copied from acu-primer by tools/refresh-reference.sh (one source of truth)
+reference/

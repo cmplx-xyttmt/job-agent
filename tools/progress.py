@@ -66,12 +66,17 @@ def bash(cmd):
         return say("triage", "going through today's scan")
     if "runs/" in cmd:
         return say("saving", "the run record")
+    if "gaps.py" in cmd:
+        for verb, text in (("cards", "sending recall cards to the phone"), ("course", "sending a course to acu-primer"),
+                           ("done", "telling the phone the plan is ready")):
+            if f"gaps.py {verb}" in cmd:
+                return say(verb, text)
     return None
 
 
 def main():
     load_titles()
-    say("start", "Claude Code is reading the profile and today's scan")
+    say("start", "Claude Code is starting")
     for line in sys.stdin:
         try:
             ev = json.loads(line)

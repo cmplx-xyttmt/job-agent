@@ -94,7 +94,7 @@ def turn(pid, posting, message):
     session_file = d / "session"
     start = message is None
     if start:  # a fresh start replaces any earlier dive on this posting
-        for name in ("session", "dive.json", "plan.json"):
+        for name in ("session", "dive.json", "plan.json", "gaps-started"):
             (d / name).unlink(missing_ok=True)
         prompt = f"Run the deep-dive skill: Start the deep dive for posting {pid}."
     else:
@@ -144,6 +144,15 @@ def turn(pid, posting, message):
     plan = read_json(d / "plan.json")
     stage = dive.get("stage", "quiz")
     log(f"replied   {pid}: stage {stage}, {len(dive.get('questions', []))} answered, {secs}s")
+    if stage == "done" and plan and not (d / "gaps-started").exists():
+        # The plan is written: close the gaps in the background (cards, and a course per big gap).
+        # bin/gaps holds the Sprite up itself; take the hold now so it can't pause in between.
+        (d / "gaps-started").write_text(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        subprocess.run(["curl", "-s", "--unix-socket", "/.sprite/api.sock", "-H", "Content-Type: application/json",
+                        "-X", "PUT", f"http://sprite/v1/tasks/gaps-{pid}", "-d", '{"expire":"5m"}'], capture_output=True)
+        subprocess.Popen(["sh", str(HERE / "bin" / "gaps"), pid], cwd=HERE, start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        log(f"gaps      {pid}: started (cards, and a course per big gap)")
     return {
         "reply": (res.get("result") or "").strip(),
         "stage": stage,

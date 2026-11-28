@@ -1,0 +1,27 @@
+#!/bin/sh
+# Close a deep dive's gaps: cards for every gap, a short course for each big one (skill gap-course).
+# Started by the dive server when a dive's plan is done; by hand:
+#   sprite exec -s hacksgiving --dir /home/sprite/agent -- bin/gaps <posting-id>
+set -u
+cd "$(dirname "$0")/.."
+ID="$1"
+mkdir -p logs
+LOG="logs/gaps-$ID.log"
+TASK="gaps-$ID"
+
+# Same hold as bin/scan: keep the Sprite up while nobody is connected; renewed every minute.
+hold() { curl -s --unix-socket /.sprite/api.sock -H "Content-Type: application/json" "$@" >/dev/null 2>&1 || true; }
+if [ -S /.sprite/api.sock ]; then
+  hold -X PUT "http://sprite/v1/tasks/$TASK" -d '{"expire":"5m"}'
+  ( while sleep 60; do hold -X PUT "http://sprite/v1/tasks/$TASK" -d '{"expire":"5m"}'; done ) &
+  KEEPER=$!
+  trap 'kill $KEEPER 2>/dev/null; hold -X DELETE "http://sprite/v1/tasks/$TASK"' EXIT
+fi
+
+{
+  echo "== gaps for $ID, started $(date -u +%T) UTC on $(hostname)"
+  claude -p "Run the gap-course skill for posting $ID." \
+    --dangerously-skip-permissions --output-format stream-json --verbose \
+    | python3 tools/progress.py
+  echo "== finished $(date -u +%T) UTC"
+} 2>&1 | tee -a "$LOG"
