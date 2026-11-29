@@ -20,7 +20,17 @@ the Sprite had written two lessons (evals, and SQL for usage data) into my learn
 put 9 recall cards in a deck. It also edited my profile with the new evidence, and took a
 checkpoint of its whole disk first, so the edit can be undone.
 
-**Demo video** (2 min, no audio, captions explain each step): [YouTube](https://youtu.be/tnySBsqmrAg) · [the post on X](https://x.com/IsaacOwomugisha/status/2127096740289335515)
+[![The 2-minute demo on YouTube](docs/demo-thumb.png)](https://youtu.be/tnySBsqmrAg)
+
+The demo above is 2 minutes, with no audio; captions explain each step. Click it to play on
+YouTube, or watch it in [the post on X](https://x.com/IsaacOwomugisha/status/2127096740289335515).
+The clip below is its first 25 seconds, sped up: `bin/scan` runs on the Sprite (left), the push
+lands on my phone (right), and tapping it opens the scored job.
+
+![A scan on the Sprite and the push arriving on the phone](docs/scan-to-push.gif)
+
+The phone app, Acu Recall, lives in [acu-primer](https://github.com/cmplx-xyttmt/acu-primer#the-job-agents-side),
+which has screenshots of each step.
 
 ## What it does
 
