@@ -9,3 +9,5 @@ logs/
 
 # Copied from acu-primer by tools/refresh-reference.sh (one source of truth)
 reference/
+
+__pycache__/
