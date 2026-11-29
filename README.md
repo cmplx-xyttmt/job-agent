@@ -27,8 +27,19 @@ lands on my phone (right), and tapping it opens the scored job.
 
 ![A scan on the Sprite and the push arriving on the phone](docs/scan-to-push.gif)
 
-The phone app, Acu Recall, lives in [acu-primer](https://github.com/cmplx-xyttmt/acu-primer#whats-in-it),
-which has screenshots of each step.
+Here is the rest of one pass on the phone, from the same run:
+
+| 1. A scan finishes | 2. The ranked list | 3. One job, skill by skill |
+|---|---|---|
+| <img src="docs/screenshots/push.png" width="250" alt="The push notification: 1 new job scored"> | <img src="docs/screenshots/jobs.png" width="250" alt="The Jobs tab, ranked by readiness"> | <img src="docs/screenshots/job.png" width="250" alt="Playlab's Head of Machine Learning, scored 38, with a quote per skill"> |
+| **4. After a deep dive** | **5. A lesson for a gap** | **6. A recall card for a gap** |
+| <img src="docs/screenshots/readiness.png" width="250" alt="Readiness after the dive: 47 to 42, and why"> | <img src="docs/screenshots/lesson.png" width="250" alt="A lesson the Sprite wrote: what a test case holds"> | <img src="docs/screenshots/card.png" width="250" alt="A recall card from the Supabase gaps deck"> |
+
+The deep dive in 4 was for the Supabase role. The Sprite wrote the lesson in 5 and the 9 cards
+behind 6 about five minutes after the dive ended.
+
+The phone app, Acu Recall, and the Worker it talks to live in
+[acu-primer](https://github.com/cmplx-xyttmt/acu-primer).
 
 ## What it does
 
