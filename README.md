@@ -20,7 +20,7 @@ the Sprite had written two lessons (evals, and SQL for usage data) into my learn
 put 9 recall cards in a deck. It also edited my profile with the new evidence, and took a
 checkpoint of its whole disk first, so the edit can be undone.
 
-> TODO(Isaac): link to the demo video.
+**Demo video** (2 min, no audio, captions explain each step): [YouTube](https://youtu.be/tnySBsqmrAg) · [the post on X](https://x.com/IsaacOwomugisha/status/2127096740289335515)
 
 ## What it does
 
