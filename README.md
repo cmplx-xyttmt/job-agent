@@ -29,7 +29,7 @@ lands on my phone (right), and tapping it opens the scored job.
 
 ![A scan on the Sprite and the push arriving on the phone](docs/scan-to-push.gif)
 
-The phone app, Acu Recall, lives in [acu-primer](https://github.com/cmplx-xyttmt/acu-primer#the-job-agents-side),
+The phone app, Acu Recall, lives in [acu-primer](https://github.com/cmplx-xyttmt/acu-primer#whats-in-it),
 which has screenshots of each step.
 
 ## What it does
